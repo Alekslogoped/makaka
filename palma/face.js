@@ -63,10 +63,14 @@ function drawPose(ctx,id,time,still=false){
   if(['spatula','cup','needle','clock','jam'].includes(id)&&a>.25){
     c.save();c.translate(0,top+H*.54);c.scale(ease((a-.25)/.75),ease((a-.25)/.75));
     if(id==='clock'){
-      const x=wave*76, bottom=25-8*Math.abs(wave);
-      c.beginPath();c.moveTo(-14,7);c.quadraticCurveTo(x*.4,9,x,11);c.strokeStyle=grad(-5,25,'#c34a59','#fb9397','#dc5d6b');c.lineWidth=26;c.stroke();
-      c.shadowColor='#6b240f55';c.shadowBlur=5;
-      path('M-21 2 Q0 -9 21 2 Q'+(x+21)+' -4 '+(x+18)+' 9 C'+(x+15)+' '+(bottom+10)+' '+(x-15)+' '+(bottom+10)+' '+(x-18)+' 9 Q'+(x-21)+' -4 -21 2Z', grad(-4,bottom+5,'#ae4142','#f8878a','#ffaaa4'),'#b0524b',1.7);
+      const x=wave*73;
+      c.shadowColor='#68231155';c.shadowBlur=4;c.shadowOffsetY=2;
+      const sign=x<0?-1:1;
+      c.scale(sign,1);
+      const dx=Math.abs(x),dy=26-12*dx/73;
+      path('M-22 3 Q-8 -9 17 -4 Q'+(dx+20)+' -1 '+(dx+17)+' '+(dy-9)+' C'+(dx+17)+' '+(dy+4)+' '+(dx+3)+' '+(dy+8)+' '+(dx-10)+' '+dy+' Q-21 20 -22 3Z',grad(-6,dy+4,'#b64250','#f77d83','#ffaba2','#e86974'),'#a03e40',1.5);
+      c.shadowColor='transparent';
+      path('M-1 -2 Q'+(dx*.35)+' 1 '+(dx*.73)+' '+(dy*.61),null,'#c34c5680',1.7);
       c.restore();c.restore();return
     }
     const tip=id==='clock'?wave*84:0;

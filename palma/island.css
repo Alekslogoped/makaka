@@ -69,3 +69,11 @@ html,body{height:100%;margin:0;overflow:hidden;background:#4bd4e6}
 .lesson{display:grid;grid-template-columns:42% 54%;gap:3vh 3%;width:94vw}.portrait{grid-column:1;grid-row:1/5;width:min(73vh,39vw);justify-self:center}
 #title{font-size:8vh}#directions{font-size:clamp(14px,5vh,24px)}#lesson-tools button{padding:.48em .9em;font-size:clamp(14px,4.1vh,19px)}.extras button{font-size:15px}
 }
+#island[data-mode=lesson] .call{visibility:hidden}
+#island[data-mode=lesson] .vista{filter:blur(5px) brightness(.79)}
+#medal{top:78%;left:33%;right:33%;height:13%;background:linear-gradient(165deg,#037974,#13c1ac 48%,#0a9488 55%,#007c78);clip-path:polygon(0 0,27% 8%,53% 11%,82% 6%,100% 0,92% 44%,65% 85%,53% 94%,35% 82%,8% 45%);border-radius:40% 40% 50% 50%}
+#island[data-mode=lesson] #perch{visibility:hidden}
+@media(max-aspect-ratio:1/1) and (min-aspect-ratio:3/4){.call{top:39%;height:13%}#name{font-size:min(7vw,6vh)}#hint{font-size:3.4vw}}
+@media(max-width:580px) and (orientation:portrait){#perch{bottom:61.5%}.lesson{gap:1.2vh}#directions{font-size:min(4.5vw,3.3vh)}#lesson-tools button{font-size:4vw}#lesson-tools{gap:10px}.extras{gap:8px}.extras button{font-size:min(4vw,2.5vh)}}
+#directions{max-height:16vh;overflow-y:auto;overflow-wrap:anywhere;padding:.12em .3em}
+@media(max-height:550px) and (orientation:landscape){#directions{max-height:28vh}}
