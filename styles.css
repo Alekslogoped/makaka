@@ -14,3 +14,27 @@ dialog{border:1px solid #f6eed6;background:#fffaf1;color:var(--ink);box-shadow:0
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .edit-instructions{margin:12px 0;background:#f5f5e9;border:1px solid #e0e6ce;border-radius:14px;padding:12px}.edit-instructions summary{font-size:.9rem;font-weight:800;cursor:pointer}.edit-grid{display:grid;gap:10px;margin-top:12px}.edit-grid textarea{resize:vertical;font:inherit;min-height:70px;background:#fffdf7;color:var(--ink);border:1px solid #cfdac0;border-radius:12px;padding:10px}.edit-grid .text-btn{justify-self:start}.basket-content .pending-float{bottom:77%;left:35%;width:35%;z-index:5;animation:float 1.6s ease-in-out infinite;filter:drop-shadow(0 6px 6px #56652b30)}
+/* Сохраняем все три корзинки и урожай в одном поле зрения на широком экране. */
+@media (min-width:851px){
+  .app:has(.play:not([hidden])) main{padding-top:16px;padding-bottom:16px}
+  .play{padding-top:20px;padding-bottom:20px}
+  .game-head{padding-bottom:12px}
+  .board{padding-top:12px}
+  .field{--row-size:clamp(86px,16vh,138px);grid-auto-rows:var(--row-size);padding:10px}
+  .field:has(.product:nth-child(13)){--row-size:clamp(82px,12vh,112px)}
+  .product{aspect-ratio:auto;height:100%;width:100%;padding:2px 4px}
+  .product .sprite{flex:0 0 auto;height:calc(100% - 19px);width:auto;max-width:100%;aspect-ratio:1}
+  .product-name{padding-bottom:1px}
+  .basket-visual{max-width:220px}
+  .sort-zone{gap:10px}
+  .game-footer{padding-top:8px}
+}
+@media (min-width:851px) and (max-height:800px){
+  .app:has(.play:not([hidden])) main{padding-top:8px;padding-bottom:8px}
+  .play{padding-top:14px;padding-bottom:12px}
+  .field{--row-size:clamp(74px,14vh,112px);min-height:0}
+  .field:has(.product:nth-child(13)){--row-size:clamp(70px,11vh,96px)}
+  .basket-visual{max-width:185px}
+  .guide-monkey{max-width:215px}
+  .game-footer{padding-top:2px}
+}
