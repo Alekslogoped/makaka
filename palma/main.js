@@ -8,7 +8,7 @@ function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Ma
 function makeSprite(p,extra=''){const el=document.createElement('span');el.className='sprite '+extra;el.style.setProperty('--x',p.col*20+'%');el.style.setProperty('--y',p.row*50+'%');el.setAttribute('aria-hidden','true');return el;}
 function say(text,force=false){lastSpeech=text;if(!('speechSynthesis'in window)||(!cfg.voice&&!force))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ru-RU';u.rate=.88;u.pitch=1.06;const voices=speechSynthesis.getVoices();const ru=voices.find(v=>/^ru[-_]/i.test(v.lang))||voices.find(v=>v.lang==='ru');if(ru)u.voice=ru;speechSynthesis.speak(u);}catch{}}
 function stopSpeech(){try{window.speechSynthesis?.cancel();}catch{}}
-const portraits=new Set(['fence','smile','spatula','hippo','needle','tube','clock','swing','football','jam']);
+const portraits=new Set(['fence','smile','spatula','hippo','needle','tube','clock','swing','football','jam','cup','mushroom','horse','painter']);
 const portraitPath=(ex,still)=>'art/poses/'+ex.id+(still && ex.type==='dynamic'?'-still':'')+'.webp';
 function preview(ex) {
  const pic=document.createElement('span');
