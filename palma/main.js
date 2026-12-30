@@ -8,7 +8,29 @@ function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Ma
 function makeSprite(p,extra=''){const el=document.createElement('span');el.className='sprite '+extra;el.style.setProperty('--x',p.col*20+'%');el.style.setProperty('--y',p.row*50+'%');el.setAttribute('aria-hidden','true');return el;}
 function say(text,force=false){lastSpeech=text;if(!('speechSynthesis'in window)||(!cfg.voice&&!force))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ru-RU';u.rate=.88;u.pitch=1.06;const voices=speechSynthesis.getVoices();const ru=voices.find(v=>/^ru[-_]/i.test(v.lang))||voices.find(v=>v.lang==='ru');if(ru)u.voice=ru;speechSynthesis.speak(u);}catch{}}
 function stopSpeech(){try{window.speechSynthesis?.cancel();}catch{}}
-function renderSettings(values=cfg){draftInstructions={...(values.instructions||{})};const editor=$('edit-exercise');editor.replaceChildren(...EXERCISES.map(ex=>{const o=document.createElement('option');o.value=ex.id;o.textContent=ex.name;return o;}));showEditedInstruction();$('set-count').value=String(values.count);$('set-frequency').value=values.frequency;$('set-order').value=values.order;$('set-seconds').value=values.seconds;$('set-reps').value=values.reps;for(const key of ['voice','effects','timer','labels','skip','reduced'])$('set-'+key).checked=!!values[key];const list=$('exercise-list');list.replaceChildren();for(const ex of EXERCISES){const label=document.createElement('label');label.className='exercise-option';const cb=document.createElement('input');cb.type='checkbox';cb.value=ex.id;cb.checked=values.exerciseIds.includes(ex.id);const pic=document.createElement('span');pic.className='mouth-sprite';pic.className='mini';let cv=document.createElement('canvas');cv.width=cv.height=150;drawPose(cv.getContext('2d'),ex.id,1,true);pic.append(cv);pic.setAttribute('aria-hidden','true');const tx=document.createElement('span');tx.textContent=ex.name;const small=document.createElement('small');small.textContent=ex.type==='static'?'Удержание':'Движение';tx.append(small);label.append(cb,pic,tx);list.append(label);}}
+const portraits=new Set(['fence','smile','spatula','hippo','needle','tube','clock','swing','football','jam']);
+const portraitPath=(ex,still)=>'art/poses/'+ex.id+(still && ex.type==='dynamic'?'-still':'')+'.webp';
+function preview(ex) {
+ const pic=document.createElement('span');
+ pic.className='mini';
+ pic.setAttribute('aria-hidden','true');
+ function sketch(){
+  const cv=document.createElement('canvas');
+  cv.width=cv.height=150;
+  drawPose(cv.getContext('2d'),ex.id,1,true);
+  pic.replaceChildren(cv);
+ }
+ if(portraits.has(ex.id)){
+  const img=new Image();
+  img.alt='';
+  img.onload=()=>{pic.style.background='none'};
+  img.onerror=sketch;
+  img.src=portraitPath(ex,true);
+  pic.append(img);
+ }else sketch();
+ return pic;
+}
+function renderSettings(values=cfg){draftInstructions={...(values.instructions||{})};const editor=$('edit-exercise');editor.replaceChildren(...EXERCISES.map(ex=>{const o=document.createElement('option');o.value=ex.id;o.textContent=ex.name;return o;}));showEditedInstruction();$('set-count').value=String(values.count);$('set-frequency').value=values.frequency;$('set-order').value=values.order;$('set-seconds').value=values.seconds;$('set-reps').value=values.reps;for(const key of ['voice','effects','timer','labels','skip','reduced'])$('set-'+key).checked=!!values[key];const list=$('exercise-list');list.replaceChildren();for(const ex of EXERCISES){const label=document.createElement('label');label.className='exercise-option';const cb=document.createElement('input');cb.type='checkbox';cb.value=ex.id;cb.checked=values.exerciseIds.includes(ex.id);const pic=preview(ex);const tx=document.createElement('span');tx.textContent=ex.name;const small=document.createElement('small');small.textContent=ex.type==='static'?'Удержание':'Движение';tx.append(small);label.append(cb,pic,tx);list.append(label);}}
 function showEditedInstruction(){const ex=EXERCISES.find(e=>e.id===$('edit-exercise').value);if(ex)$('edit-instruction').value=draftInstructions[ex.id]||ex.instruction;}
 $('edit-exercise').onchange=showEditedInstruction;$('edit-instruction').oninput=()=>{const id=$('edit-exercise').value;const value=$('edit-instruction').value.trim();if(value)draftInstructions[id]=value;else delete draftInstructions[id];};$('reset-instruction').onclick=()=>{delete draftInstructions[$('edit-exercise').value];showEditedInstruction();};
 for(const b of document.querySelectorAll('[data-filter]'))b.onclick=()=>{const type=b.dataset.filter;for(const cb of $('exercise-list').querySelectorAll('input'))cb.checked=type==='all'||(type!=='none'&&EXERCISES.find(ex=>ex.id===cb.value).type===type);};
@@ -70,7 +92,7 @@ async function present(){
  const token=++visit;state('pick');pose(0);item.hidden=false;item.replaceChildren(makeSprite(products[n]));$('name').textContent='';$('hint').textContent='';
  await animate(470,t=>{if(visit!==token)return;pose(t<.48?0:1);position(...hand(t),.24+.76*t,-24*(1-t))});
  if(token!==visit)return;
- state('ready');promptProduct()
+ state('ready');promptProduct();prepareLesson()
 }
 window.addEventListener('resize',()=>{if(mode==='ready')position(...hand())});
 async function attempt(b,c){
@@ -107,26 +129,78 @@ function advance(){
  $('again').focus({preventScroll:true});particles(0,0,true);sound('finish');say('Ура! Весь урожай собран! Спасибо за помощь.')
 }
 const ctx=$('face').getContext('2d');
-function openLesson(c){
+function prepareLesson(){
+ if(!cfg.exerciseIds.length)return;
  if(!queue.length){
   const available=EXERCISES.filter(e=>cfg.exerciseIds.includes(e.id));
   const order=['fence','clock','smile','tube','swing','spatula','hippo','cup','football','horse','needle','jam','mushroom','painter','teeth'];
   queue=cfg.order==='random'?shuffle(available):available.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
  }
+ const next=queue[0];
+ if(next&&portraits.has(next.id))loadPortrait(portraitPath(next,cfg.reduced));
+}
+function openLesson(c){
+ prepareLesson();
  lesson=queue.shift();state('lesson');$('practice').hidden=false;
  $('medal').className=c.id;$('title').textContent=lesson.name;$('directions').textContent=cfg.instructions[lesson.id]||lesson.instruction;
  $('counter').hidden=!cfg.timer;$('omit').hidden=!cfg.skip;
  replay();$('done').focus({preventScroll:true})
 }
+// A separate object URL starts each four-second loop from its first frame.
+const poseCache=new Map();
+let sequence=0,poseURL;
+function loadPortrait(path){
+ if(location.protocol==='file:')return Promise.resolve(null);
+ if(!poseCache.has(path)){
+  const pending=fetch(path).then(r=>{
+   if(!r.ok)throw Error(path);
+   return r.blob();
+  }).catch(()=>{poseCache.delete(path);return null});
+  poseCache.set(path,pending);
+ }
+ return poseCache.get(path);
+}
+const coach=$('replay').querySelector('img');
+const demo=$('demo');
+function stopPortrait(){
+ ++sequence;
+ cancelAnimationFrame(frame);
+ demo.hidden=true;
+ demo.removeAttribute('src');
+ if(poseURL)URL.revokeObjectURL(poseURL);
+ poseURL=null;
+}
+async function showPortrait(ex,token){
+ const path=portraitPath(ex,cfg.reduced);
+ const blob=await loadPortrait(path);
+ if(token!==sequence)return;
+ const url=blob?(poseURL=URL.createObjectURL(blob)):path;
+ demo.src=url;
+ try{await demo.decode()}catch{
+  if(token===sequence)drawOriginal();
+  return;
+ }
+ if(token!==sequence)return;
+ coach.hidden=true;
+ demo.hidden=false;
+}
 function replay(){
- cancelAnimationFrame(frame);clearInterval(interval);interval=null;passed=0;repeatCount=0;updateCounter();
+ stopPortrait();clearInterval(interval);interval=null;passed=0;repeatCount=0;updateCounter();
+ coach.hidden=false;
+ $('face').hidden=true;
+ if(portraits.has(lesson.id))showPortrait(lesson,sequence);
+ else drawOriginal();
+ say(lesson.name+'. '+$('directions').textContent)
+}
+function drawOriginal(){
+ $('face').hidden=false;
  const begin=performance.now();
  const draw=now=>{
    if(mode!=='lesson')return;
    let t=(now-begin)/1000;drawPose(ctx,lesson.id,t,cfg.reduced);
    if(!cfg.reduced&&(lesson.type==='dynamic'||t<1))frame=requestAnimationFrame(draw)
  };
- draw(begin);say(lesson.name+'. '+$('directions').textContent)
+ draw(begin)
 }
 function updateCounter(){
  $('counter').textContent=lesson.type==='static'?(passed>=cfg.seconds?'Ещё раз':(interval?'Пауза · ':'Старт · ')+(cfg.seconds-passed)+' с'):(repeatCount===cfg.reps?'Ещё раз':'+ Повтор · '+repeatCount+' / '+cfg.reps)
@@ -141,7 +215,7 @@ $('counter').onclick=()=>{
 };
 function closeLesson(done){
  if(mode!=='lesson')return;
- clearInterval(interval);cancelAnimationFrame(frame);stopSpeech();if(done)performed++;
+ clearInterval(interval);stopPortrait();stopSpeech();if(done)performed++;
  $('practice').hidden=true;advance()
 }
 $('done').onclick=()=>closeLesson(true);$('omit').onclick=()=>closeLesson(false);
@@ -167,3 +241,4 @@ $('sound').onclick=()=>{cfg.voice=!cfg.voice;save();if(cfg.voice&&mode==='ready'
 $('fullscreen').hidden=!document.fullscreenEnabled;
 $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('hint').textContent='Полный экран недоступен'}};
 save();start()
+

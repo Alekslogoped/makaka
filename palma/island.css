@@ -77,3 +77,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:#4bd4e6}
 @media(max-width:580px) and (orientation:portrait){#perch{bottom:61.5%}.lesson{gap:1.2vh}#directions{font-size:min(4.5vw,3.3vh)}#lesson-tools button{font-size:4vw}#lesson-tools{gap:10px}.extras{gap:8px}.extras button{font-size:min(4vw,2.5vh)}}
 #directions{max-height:16vh;overflow-y:auto;overflow-wrap:anywhere;padding:.12em .3em}
 @media(max-height:550px) and (orientation:landscape){#directions{max-height:28vh}}
+
+.mini img{display:block;width:100%;height:auto}
+
