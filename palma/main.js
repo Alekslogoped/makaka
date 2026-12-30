@@ -83,8 +83,8 @@ function start(){
 function score(){$('points').textContent=n+' / '+products.length}
 function promptProduct(){
  const p=products[n];if(!p)return;
- $('name').textContent=cfg.labels?p.name:'Лови урожай!';
- $('hint').textContent='Выбери корзину';
+ $('name').textContent=cfg.labels?p.name:'';
+ $('hint').textContent='';
  $('hear').setAttribute('aria-label',p.name+'. Повторить подсказку');
  say(p.name+'. Выбери корзину.')
 }
@@ -240,5 +240,10 @@ $('save-settings').onclick=()=>{
 $('sound').onclick=()=>{cfg.voice=!cfg.voice;save();if(cfg.voice&&mode==='ready')promptProduct();else stopSpeech()};
 $('fullscreen').hidden=!document.fullscreenEnabled;
 $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('hint').textContent='Полный экран недоступен'}};
-save();start()
-
+save();
+$('play').onclick=()=>{
+ $('cover').hidden=true;
+ island.hidden=false;
+ start();
+ buttons[0].focus({preventScroll:true,focusVisible:false});
+};

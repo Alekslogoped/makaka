@@ -2,9 +2,19 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <base href="./palma/">
 <title>Лови урожай! • Чика на пальме</title>
-<link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="island.css?v=3">
+<link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="island.css?v=4">
 <link rel="preload" as="image" href="art/palm.webp"></head>
-<body><main id="island" data-mode="ready">
+<body>
+<section id="cover" aria-label="Обложка">
+ <div class="cover-art">
+  <picture>
+   <source media="(max-aspect-ratio: 1/1)" srcset="art/cover-tall.webp">
+   <img fetchpriority="high" src="art/cover.webp" alt="Лови урожай!" draggable="false">
+  </picture>
+  <button id="play" type="button" aria-label="Играть"></button>
+ </div>
+</section>
+<main id="island" data-mode="ready" hidden>
  <div class="vista"><div class="land"></div><div id="monkeys"></div>
  <div id="perch" aria-hidden="true"><img src="art/chika-0.webp" alt=""><img hidden src="art/chika-1.webp" alt=""><img hidden src="art/chika-2.webp" alt=""></div>
  <div id="harvest" aria-hidden="true"></div>
@@ -52,5 +62,5 @@
   <h2 id="confirm-title">Начать заново?</h2><p>Собранный урожай и счёт обнулятся.</p><div><button id="confirm-no" class="secondary">Продолжить игру</button><button id="confirm-yes" class="primary">Да</button></div>
 </dialog>
 
-<script src="../data/products.js"></script><script src="../data/exercises.js"></script><script src="face.js?v=2"></script><script src="main.js?v=3"></script>
+<script src="../data/products.js"></script><script src="../data/exercises.js"></script><script src="face.js?v=2"></script><script src="main.js?v=4"></script>
 </body></html>
